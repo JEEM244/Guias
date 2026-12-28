@@ -74,9 +74,9 @@ La página obtiene el contenido de los archivos Markdown directamente desde la r
 
 1. Abre **Settings** del repositorio.
 2. Entra en **Pages**.
-3. En **Build and deployment**, selecciona **Deploy from a branch**.
-4. Elige la rama `main` y la carpeta `/(root)`.
-5. Guarda los cambios.
+3. En **Build and deployment**, en **Source**, selecciona **GitHub Actions**.
+4. Guarda los cambios.
+5. Abre la pestaña **Actions**, selecciona **Deploy Python Lab to GitHub Pages** y ejecuta **Run workflow** si el primer despliegue no se inició automáticamente.
 
 Cuando GitHub termine la publicación, la página estará disponible en:
 
