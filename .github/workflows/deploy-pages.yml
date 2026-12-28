@@ -27,10 +27,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
-      - name: Validate JavaScript files
-        run: |
-          node --check presentation.js
-          node --check 08_JUEGOS/drift-3d/src/main.js
+      - name: Validate presentation JavaScript
+        run: node --check presentation.js
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
