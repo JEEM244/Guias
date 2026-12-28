@@ -27,6 +27,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Validate presentation JavaScript
+        run: node --check presentation.js
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
