@@ -93,3 +93,16 @@ python -m http.server 8000
 ```
 
 Abre `http://localhost:8000` en el navegador. No abras `index.html` haciendo doble clic: el servidor local permite que el navegador cargue los archivos Markdown como corresponde.
+
+
+### Cómo se estudia en Python Lab
+
+Cada lección se presenta como una clase por diapositivas:
+
+- Portada para ubicar el tema.
+- Mapa visual del concepto.
+- Pantallas de explicación divididas en partes pequeñas.
+- Ejemplos de código en pantallas separadas, con botón para copiar.
+- Resumen final y comprobación rápida cuando la lección incluye una pregunta.
+
+Usa los botones **Anterior** y **Siguiente** o las flechas izquierda y derecha del teclado. Las ilustraciones se dibujan en SVG y cambian según el tema de la diapositiva. El texto completo sigue viniendo de los archivos Markdown originales.
