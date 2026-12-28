@@ -185,35 +185,171 @@
   function makeToc(root){const hs=[];root.querySelectorAll('h2,h3').forEach(function(h,i){const id='seccion-'+i+'-'+h.textContent.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-');h.id=id;hs.push({id:id,text:h.textContent.trim()});});return hs.slice(0,16);}
   function neighbor(path,delta){const n=lessons[idx(path)+delta];return n?'<button class="small-nav-btn" data-lesson="'+esc(n.path)+'">'+(delta<0?'← Anterior':'Siguiente →')+'</button>':'';}
 
-  async function openLesson(path,updateHash){
-    const l=byPath.get(path);if(!l){home();return;}active=path;renderNav();
-    const main=document.getElementById('main'),m=modOf(l.moduleId);
-    main.innerHTML='<div class="loading-state"><div class="loader"></div><p>Cargando '+esc(l.title)+'…</p></div>';
-    if(updateHash!==false)history.pushState({lesson:path},'','#lesson='+encodeURIComponent(path));
+  let presentationDeck = null;
+  let deckKeyHandler = null;
+
+  async function openLesson(path, updateHash) {
+    const lesson = byPath.get(path);
+    if (!lesson) return home();
+    active = path;
+    renderNav();
+    const main = document.getElementById('main');
+    const module = modOf(lesson.moduleId);
+    main.innerHTML = '<div class="loading-state"><div class="loader"></div><p>Preparando la presentación…</p></div>';
+    if (updateHash !== false) history.pushState({ lesson: path }, '', '#lesson=' + encodeURIComponent(path));
     document.getElementById('sidebar').classList.remove('open');
-    try{
-      const source=await fetchDoc(path),isPy=path.endsWith('.py');
-      let html;
-      if(isPy)html='<div class="file-lesson"><strong>Archivo Python · ejemplo ejecutable</strong><p>Este archivo se muestra como código fuente. Ábrelo desde GitHub o guárdalo para ejecutarlo en tu equipo con Python.</p></div><pre><code class="language-python">'+esc(source)+'</code></pre>';
-      else{
-        if(!window.marked||!window.DOMPurify)throw new Error('No se cargó el lector Markdown. Comprueba tu conexión y recarga la página.');
-        html=window.DOMPurify.sanitize(window.marked.parse(source,{gfm:true,breaks:false}),{USE_PROFILES:{html:true}});
+
+    try {
+      const source = await fetchDoc(path);
+      const isPython = path.endsWith('.py');
+      if (!isPython && (!window.marked || !window.DOMPurify)) throw new Error('No se pudo cargar el lector Markdown. Comprueba tu conexión y recarga.');
+      lesson.displayTitle = (source.match(/^#\s+(.+)$/m) || [])[1] || lesson.title;
+
+      function splitIntoSlides(text) {
+        if (isPython) {
+          const lines = text.split('\n');
+          const result = [];
+          for (let i = 0; i < lines.length; i += 25) result.push({ type: 'code', title: 'Código · parte ' + (result.length + 1), body: lines.slice(i, i + 25).join('\n'), lang: 'python' });
+          return result;
+        }
+        const chunks = text.replace(/\r/g, '').split(/(?=^##\s+)/m);
+        const result = [];
+        chunks.forEach(function (chunk) {
+          if (!chunk.trim()) return;
+          const lines = chunk.split('\n');
+          let heading = 'Idea principal';
+          if (/^#\s+/.test(lines[0])) { heading = lines.shift().replace(/^#\s+/, '').replace(/\x60/g, ''); }
+          else if (/^##\s+/.test(lines[0])) { heading = lines.shift().replace(/^##\s+/, '').replace(/\x60/g, ''); }
+          let body = lines.join('\n').trim();
+          if (!body) return;
+          const pieces = body.split(/(\x60{3}[^\n]*\n[\s\S]*?\n\x60{3})/g);
+          pieces.forEach(function (piece) {
+            if (!piece.trim()) return;
+            if (/^\x60{3}/.test(piece)) {
+              const firstBreak = piece.indexOf('\n');
+              const lang = piece.slice(3, firstBreak).trim() || 'text';
+              const code = piece.slice(firstBreak + 1).replace(/\n\x60{3}\s*$/, '');
+              result.push({ type: 'code', title: heading, body: code, lang: lang });
+            } else {
+              const paragraphs = piece.split(/\n\s*\n/);
+              let group = [];
+              let size = 0;
+              paragraphs.forEach(function (paragraph) {
+                if (size + paragraph.length > 850 && group.length) {
+                  result.push({ type: 'text', title: heading, body: group.join('\n\n') });
+                  group = [];
+                  size = 0;
+                }
+                group.push(paragraph);
+                size += paragraph.length;
+              });
+              if (group.length) result.push({ type: 'text', title: heading, body: group.join('\n\n') });
+            }
+          });
+        });
+        return result;
       }
-      const title=(source.match(/^#\s+(.+)$/m)||[])[1]||l.title;
-      main.innerHTML='<div class="breadcrumb"><button data-home>INICIO</button><span class="crumb-sep">/</span><span>'+m.number+' · '+esc(m.title.toUpperCase())+'</span><span class="crumb-sep">/</span><span>'+esc(title.toUpperCase())+'</span></div>'+
-        '<header class="lesson-head"><div class="lesson-label">MÓDULO '+m.number+' · '+esc(m.short.toUpperCase())+'</div><h1>'+esc(title)+'</h1><p>'+esc(l.desc)+'</p><div class="lesson-meta"><span>◷ 5–10 MIN</span><span>⌘ '+(isPy?'ARCHIVO PYTHON':'LECTURA + VISUAL')+'</span><span>↗ PYTHON 3</span></div></header>'+
-        '<section class="visual-card"><div class="visual-card-head"><strong>Así se ve la idea</strong><span>MAPA VISUAL / '+l.visual.toUpperCase()+'</span></div><div class="diagram-wrap">'+diagram(l.visual)+'</div><p class="visual-caption">'+esc(l.desc)+'</p></section>'+
-        '<article class="markdown-body" id="markdownBody">'+html+'</article>'+quizHtml(l.quiz)+
-        '<footer class="lesson-footer"><button class="complete-btn '+(done.has(path)?'done':'')+'" id="completeLesson">'+(done.has(path)?'✓ LECCIÓN COMPLETADA':'MARCAR COMO COMPLETADA ✓')+'</button><div class="prev-next">'+neighbor(path,-1)+neighbor(path,1)+'</div></footer>';
-      const body=document.getElementById('markdownBody');if(!isPy)attachMarkdown(body,l);
-      const headings=isPy?[]:makeToc(body);
-      document.getElementById('rightPanelContent').innerHTML='<div class="eyebrow">MAPA DE LA LECCIÓN</div>'+keysHtml(l)+tocHtml(headings)+'<div class="right-tip"><span>✳</span> No pases a la siguiente lección hasta que puedas explicar la idea sin leer.</div><div class="side-toc"><h4>ARCHIVO ORIGINAL</h4><a class="toc-link" href="https://github.com/'+REPO+'/blob/main/'+l.path+'" target="_blank" rel="noopener">Abrir en GitHub ↗</a></div>';
-      attachLessonActions(l);
-    }catch(err){
-      main.innerHTML='<div class="breadcrumb"><button data-home>INICIO</button><span class="crumb-sep">/</span>'+esc(l.moduleTitle)+'</div><div class="error-card"><h2>No pude cargar esta lección</h2><p>'+esc(err.message)+'</p><p>Comprueba tu conexión. El texto original sigue disponible en GitHub.</p><a href="https://github.com/'+REPO+'/blob/main/'+l.path+'" target="_blank" rel="noopener">Abrir archivo original ↗</a></div>';
+
+      const slides = [
+        { type: 'cover', title: lesson.displayTitle, body: lesson.desc },
+        { type: 'map', title: 'Primero, mira el panorama', body: 'Este es el concepto en una sola imagen. Después lo desarmamos paso a paso.' }
+      ].concat(splitIntoSlides(source)).concat([{ type: 'recap', title: 'Lo que te llevas de esta clase', body: 'Antes de salir, revisa las ideas clave y comprueba lo que entendiste.' }]);
+
+      presentationDeck = { lesson: lesson, slides: slides, index: 0 };
+      main.innerHTML = '<div class="breadcrumb"><button data-home>INICIO</button><span class="crumb-sep">/</span><span>' + module.number + ' · ' + esc(module.title.toUpperCase()) + '</span><span class="crumb-sep">/</span><span>PRESENTACIÓN</span></div>' +
+        '<section class="presentation-shell"><header class="deck-header"><div><div class="deck-header-kicker">PYTHON LAB · CLASE VISUAL</div><h1>' + esc(lesson.displayTitle) + '</h1></div><div class="deck-header-right"><span class="deck-module-pill">' + module.number + ' / 08 · ' + esc(module.title) + '</span><button class="deck-complete ' + (done.has(path) ? 'done' : '') + '" id="deckComplete">' + (done.has(path) ? '✓ VISTA' : 'MARCAR COMO VISTA') + '</button></div></header>' +
+        '<div class="deck-progress-track"><span id="deckProgress"></span></div><div class="deck-stage" id="deckStage"></div>' +
+        '<footer class="deck-controls"><button class="deck-control secondary" id="deckPrev" disabled>← Anterior</button><div class="deck-control-center"><span id="deckCount"></span><div class="deck-dots" id="deckDots"></div></div><button class="deck-control primary" id="deckNext">Siguiente →</button></footer>' +
+        '<div class="deck-keyboard-hint"><span>←</span> anterior <span>→</span> siguiente <i>·</i> usa también las flechas del teclado</div></section>';
+
+      function quizMarkup(q) {
+        if (!q) return '';
+        return '<section class="quiz-card deck-quiz"><div class="eyebrow">CHECK RÁPIDO · 01 PREGUNTA</div><h4>' + esc(q.q) + '</h4><div class="quiz-options">' +
+          q.a.map(function (answer, i) { return '<button class="quiz-option" data-answer="' + i + '">' + String.fromCharCode(65 + i) + '. ' + esc(answer) + '</button>'; }).join('') +
+          '</div><div class="quiz-feedback" aria-live="polite"></div></section>';
+      }
+
+      function renderSlide() {
+        const state = presentationDeck;
+        const slide = state.slides[state.index];
+        const stage = document.getElementById('deckStage');
+        const number = String(state.index + 1).padStart(2, '0');
+        let html = '';
+
+        if (slide.type === 'cover') {
+          html = '<div class="deck-slide deck-cover"><div class="deck-cover-copy"><div class="deck-kicker"><span class="live-dot"></span>' + esc(lesson.moduleTitle.toUpperCase()) + ' · CLASE ' + number + '</div><h2>' + esc(slide.title) + '</h2><p>' + esc(slide.body) + '</p><div class="deck-cover-tags"><span>01 · ENTENDER</span><span>02 · VISUALIZAR</span><span>03 · PRACTICAR</span></div><div class="deck-cover-hint">Avanza para comenzar <b>→</b></div></div><div class="deck-cover-art">' + diagram(lesson.visual) + '<span class="deck-art-sticker sticker-top">PYTHON 3</span><span class="deck-art-sticker sticker-bottom">APRENDE HACIENDO</span></div></div>';
+        } else if (slide.type === 'map') {
+          html = '<div class="deck-slide deck-map"><div class="deck-slide-heading"><div class="deck-kicker">VISTA GENERAL · MAPA VISUAL</div><h2>' + esc(slide.title) + '</h2><p>' + esc(slide.body) + '</p></div><div class="deck-map-art">' + diagram(lesson.visual) + '</div><div class="deck-map-points">' +
+            (lesson.keys || []).map(function (key, i) { return '<div class="deck-map-point"><b>0' + (i + 1) + '</b><span>' + esc(key) + '</span></div>'; }).join('') + '</div></div>';
+        } else if (slide.type === 'code') {
+          html = '<div class="deck-slide deck-code"><div class="deck-slide-heading"><div class="deck-kicker">CÓDIGO EN PANTALLA · ' + esc((slide.lang || 'python').toUpperCase()) + '</div><h2>' + esc(slide.title || 'Ejemplo') + '</h2><p>Lee el código, predice el resultado y después ejecútalo en VS Code.</p></div><div class="deck-code-layout"><div class="deck-code-window"><div class="deck-window-bar"><span></span><span></span><span></span><i>' + esc(lesson.path.split('/').pop()) + '</i></div><button class="copy-code deck-copy" type="button">COPIAR CÓDIGO</button><pre><code class="language-' + esc(slide.lang || 'python') + '">' + esc(slide.body) + '</code></pre></div><aside class="deck-code-aside"><div class="deck-aside-icon">⌘</div><h3>Ahora inténtalo tú</h3><p>Cambia un valor o una instrucción. Observa qué cambia en el resultado.</p><div class="deck-code-prompt">PREDICE → EJECUTA → COMPARA</div>' + diagram(lesson.visual) + '</aside></div></div>';
+        } else if (slide.type === 'recap') {
+          html = '<div class="deck-slide deck-recap"><div class="deck-slide-heading"><div class="deck-kicker">CIERRE DE LA LECCIÓN</div><h2>' + esc(slide.title) + '</h2><p>' + esc(slide.body) + '</p></div><div class="deck-recap-grid">' +
+            (lesson.keys || []).map(function (key, i) { return '<div class="deck-recap-card"><span>0' + (i + 1) + '</span><strong>' + esc(key) + '</strong><i>✳</i></div>'; }).join('') +
+            '</div><div class="deck-finish-note"><b>RETO:</b> explícalo con tus propias palabras y escribe un ejemplo sin copiar el de la guía.</div>' + quizMarkup(lesson.quiz) + '</div>';
+        } else {
+          const safe = window.DOMPurify.sanitize(window.marked.parse(slide.body, { gfm: true }), { USE_PROFILES: { html: true } });
+          html = '<div class="deck-slide deck-explain"><div class="deck-slide-heading"><div class="deck-kicker">EXPLICACIÓN · PARTE ' + number + ' / ' + String(state.slides.length).padStart(2, '0') + '</div><h2>' + esc(slide.title) + '</h2></div><div class="deck-explain-layout"><article class="markdown-body deck-markdown">' + safe + '</article><aside class="deck-visual-aside"><div class="deck-visual-label">DIBUJO / MODELO DEL CONCEPTO</div>' + diagram(lesson.visual) + '<div class="deck-visual-note"><span>↳</span> ' + esc(lesson.desc) + '</div></aside></div></div>';
+        }
+
+        stage.innerHTML = html;
+        const counter = document.getElementById('deckCount');
+        counter.textContent = number + ' / ' + String(state.slides.length).padStart(2, '0');
+        document.getElementById('deckProgress').style.width = ((state.index + 1) / state.slides.length * 100) + '%';
+        document.getElementById('deckPrev').disabled = state.index === 0;
+        document.getElementById('deckNext').textContent = state.index === state.slides.length - 1 ? 'Terminar clase ✓' : 'Siguiente →';
+        document.getElementById('deckDots').innerHTML = state.slides.map(function (_, i) { return '<button class="deck-dot ' + (i === state.index ? 'active' : '') + '" data-jump="' + i + '" aria-label="Diapositiva ' + (i + 1) + '"></button>'; }).join('');
+
+        const copy = stage.querySelector('.copy-code');
+        if (copy) copy.addEventListener('click', async function () {
+          try { await navigator.clipboard.writeText(stage.querySelector('pre code').innerText); copy.textContent = 'COPIADO'; }
+          catch (e) { notify('No se pudo copiar el código.'); }
+        });
+        const quiz = stage.querySelector('.deck-quiz');
+        if (quiz && lesson.quiz) quiz.querySelectorAll('[data-answer]').forEach(function (button) {
+          button.addEventListener('click', function () {
+            const answer = Number(button.dataset.answer);
+            quiz.querySelectorAll('[data-answer]').forEach(function (b) { b.disabled = true; });
+            const correct = answer === lesson.quiz.c;
+            button.classList.add(correct ? 'correct' : 'wrong');
+            const right = quiz.querySelector('[data-answer="' + lesson.quiz.c + '"]');
+            if (right) right.classList.add('correct');
+            quiz.querySelector('.quiz-feedback').textContent = (correct ? '¡Muy bien! ' : 'No exactamente. ') + lesson.quiz.why;
+          });
+        });
+      }
+
+      document.getElementById('rightPanelContent').innerHTML = '<div class="eyebrow">MODO PRESENTACIÓN</div><div class="right-empty-art"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit-core">▶</div><span class="orbit-tag tag-a">idea</span><span class="orbit-tag tag-b">slide</span></div><h3>Una idea por pantalla. <em>Visual y paso a paso.</em></h3><p>Avanza cuando hayas entendido. Los ejemplos se toman de tu documento original.</p>' + keysHtml(lesson) + '<div class="side-toc"><h4>ARCHIVO ORIGINAL</h4><a class="toc-link" href="https://github.com/' + REPO + '/blob/main/' + lesson.path + '" target="_blank" rel="noopener">Ver Markdown en GitHub ↗</a></div>';
+
+      document.getElementById('deckComplete').addEventListener('click', function () {
+        if (done.has(path)) { done.delete(path); this.classList.remove('done'); this.textContent = 'MARCAR COMO VISTA'; notify('Progreso actualizado.'); }
+        else { done.add(path); this.classList.add('done'); this.textContent = '✓ VISTA'; notify('Lección completada.'); }
+        save();
+      });
+      document.getElementById('deckPrev').addEventListener('click', function () { presentationDeck.index--; renderSlide(); });
+      document.getElementById('deckNext').addEventListener('click', function () {
+        if (presentationDeck.index < presentationDeck.slides.length - 1) { presentationDeck.index++; renderSlide(); }
+        else if (!done.has(path)) document.getElementById('deckComplete').click();
+      });
+      document.getElementById('deckDots').addEventListener('click', function (event) {
+        const dot = event.target.closest('[data-jump]');
+        if (dot) { presentationDeck.index = Number(dot.dataset.jump); renderSlide(); }
+      });
+      if (deckKeyHandler) document.removeEventListener('keydown', deckKeyHandler);
+      deckKeyHandler = function (event) {
+        if (!presentationDeck || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        if (event.key === 'ArrowRight') { presentationDeck.index = Math.min(presentationDeck.index + 1, presentationDeck.slides.length - 1); renderSlide(); }
+        if (event.key === 'ArrowLeft') { presentationDeck.index = Math.max(presentationDeck.index - 1, 0); renderSlide(); }
+      };
+      document.addEventListener('keydown', deckKeyHandler);
+      renderSlide();
+    } catch (error) {
+      presentationDeck = null;
+      main.innerHTML = '<div class="error-card"><h2>No pude cargar esta lección</h2><p>' + esc(error.message) + '</p><a href="https://github.com/' + REPO + '/blob/main/' + lesson.path + '" target="_blank" rel="noopener">Abrir archivo original ↗</a></div>';
       rightHome();
     }
   }
+
   function attachLessonActions(l){
     document.getElementById('completeLesson').addEventListener('click',function(){
       if(done.has(l.path)){done.delete(l.path);this.classList.remove('done');this.textContent='MARCAR COMO COMPLETADA ✓';notify('Progreso actualizado.');}
