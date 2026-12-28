@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b1d">
+  <meta name="description" content="Aula visual para aprender Python desde cero: explicaciones, diagramas, ejemplos y práctica.">
+  <title>Python Lab — Aprende haciendo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <header class="topbar">
+    <a class="brand" href="#" id="brandHome" aria-label="Inicio de Python Lab">
+      <span class="brand-mark"><span>Py</span><i></i></span>
+      <span class="brand-name">python<span>lab</span><small>AULA VISUAL</small></span>
+    </a>
+    <div class="topbar-center"><span class="live-dot"></span> RUTA DE APRENDIZAJE <span class="topbar-divider">/</span> PYTHON DESDE CERO</div>
+    <div class="topbar-actions">
+      <button class="icon-button mobile-menu" id="menuToggle" aria-label="Abrir menú">☰</button>
+      <button class="icon-button" id="themeToggle" aria-label="Cambiar tema" title="Cambiar tema">◐</button>
+      <a class="repo-link" href="https://github.com/JEEM244/Guias" target="_blank" rel="noopener">Ver GitHub <span>↗</span></a>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="eyebrow">TU ESPACIO</div>
+        <div class="sidebar-title">Aprende a tu ritmo<span class="tiny-spark">✳</span></div>
+        <div class="progress-card">
+          <div class="progress-row"><span>Progreso del curso</span><strong id="progressPercent">0%</strong></div>
+          <div class="progress-track"><span id="progressBar"></span></div>
+          <div class="progress-foot"><span id="progressCount">0 de 0 lecciones</span><span class="progress-icon">↗</span></div>
+        </div>
+      </div>
+      <nav id="moduleNav" class="module-nav" aria-label="Módulos del curso"></nav>
+      <div class="sidebar-bottom">
+        <div class="side-note"><span class="side-note-icon">⌘</span><div><strong>Un paso a la vez</strong><small>Lee, prueba y modifica el código.</small></div></div>
+        <div class="sidebar-bottom-line"><span>HECHO PARA PRACTICAR</span><span>v1.0</span></div>
+      </div>
+    </aside>
+
+    <main class="main" id="main">
+      <div class="loading-state"><div class="loader"></div><p>Preparando tu espacio de aprendizaje…</p></div>
+    </main>
+
+    <aside class="right-panel" id="rightPanel">
+      <div class="right-sticky" id="rightPanelContent">
+        <div class="eyebrow">PANEL DE APOYO</div>
+        <div class="right-empty-art">
+          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+          <div class="orbit-core">?</div><span class="orbit-tag tag-a">idea</span><span class="orbit-tag tag-b">prueba</span>
+        </div>
+        <h3>La teoría se entiende mejor <em>en movimiento.</em></h3>
+        <p>Abre una lección para ver su mapa visual, conceptos clave y una pequeña comprobación.</p>
+        <div class="right-tip"><span>✳</span> Consejo: intenta explicar el concepto con tus propias palabras.</div>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
