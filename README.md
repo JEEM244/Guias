@@ -1,0 +1,60 @@
+# Guía de Python desde cero
+
+Guía práctica en español para aprender Python desde los fundamentos hasta desarrollar proyectos propios. Está organizada en módulos progresivos: primero se entiende cada concepto, después se practica y finalmente se integra en programas.
+
+## Cómo estudiar
+
+1. Sigue el orden numérico de las carpetas y archivos.
+2. Lee la explicación y ejecuta los ejemplos en Visual Studio Code.
+3. Antes de ejecutar un ejemplo, intenta predecir su resultado.
+4. Resuelve los ejercicios por tu cuenta y modifica los programas.
+5. Guarda tus soluciones en archivos separados para conservar los ejemplos originales.
+
+## Requisitos
+
+- Python 3 instalado.
+- Visual Studio Code.
+- Extensión **Python** de Microsoft.
+- **Pylance** recomendado.
+
+Comprueba Python desde la terminal:
+
+```powershell
+python --version
+```
+
+Ejecuta un archivo:
+
+```powershell
+python nombre_del_archivo.py
+```
+
+## Ruta de aprendizaje
+
+| Módulo | Contenido |
+|---|---|
+| [00 - Preparación](00_PREPARACION/) | Programación, Python, intérprete, entorno y primer programa |
+| [01 - Fundamentos](01_FUNDAMENTOS/) | Sintaxis, variables, tipos de datos, operadores y entrada/salida |
+| [02 - Lógica](02_LOGICA/) | Condiciones, ciclos y control del flujo |
+| [03 - Estructuras de datos](03_ESTRUCTURAS_DE_DATOS/) | Cadenas, listas, tuplas, diccionarios y conjuntos |
+| [04 - Funciones](04_FUNCIONES/) | Funciones, parámetros, retorno, alcance y módulos |
+| [05 - Python intermedio](05_PYTHON_INTERMEDIO/) | Excepciones, archivos, comprensiones y programación orientada a objetos |
+| [06 - Aplicaciones](06_APLICACIONES/) | Automatización, datos, bases de datos y APIs |
+| [07 - Proyectos](07_PROYECTOS/) | Ejercicios integradores y proyectos completos |
+
+## Estructura
+
+Cada módulo contiene explicaciones en Markdown (`.md`) y, cuando corresponda, ejemplos o ejercicios ejecutables en Python (`.py`).
+
+La guía se construye de forma progresiva. No es necesario instalar bibliotecas externas para comenzar; cuando un tema las necesite, se explicará qué hacen y cómo instalarlas.
+
+## Convenciones
+
+- Los ejemplos pequeños muestran un concepto a la vez.
+- Los ejemplos integradores combinan conceptos anteriores.
+- Los ejercicios no dependen de soluciones ocultas.
+- Los términos técnicos se explican antes de utilizarlos de forma avanzada.
+
+## Estado
+
+La guía está en desarrollo. Consulta las carpetas para ver los temas disponibles y los que se irán incorporando.
