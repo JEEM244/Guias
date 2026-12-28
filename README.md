@@ -120,3 +120,12 @@ La interfaz toma como referencia patrones de componentes y diseño de:
 - [Mermaid](https://github.com/mermaid-js/mermaid): diagramas de flujo y relaciones entre conceptos.
 
 Los patrones visuales se adaptan a HTML, CSS y JavaScript nativos. No se agregan React, Tailwind ni dependencias de compilación: la página sigue siendo estática y compatible con GitHub Pages.
+
+## Juegos y experimentos
+
+El repositorio también contiene proyectos interactivos independientes de la ruta de Python:
+
+- [Neon Drift — juego arcade de carreras 3D](08_JUEGOS/drift-3d/): creado con Three.js. Incluye pista cerrada, cámara detrás del auto, controles de teclado y táctiles, derrapes, humo y puntuación.
+- [Abrir Neon Drift en GitHub Pages](https://jeem244.github.io/Guias/08_JUEGOS/drift-3d/).
+
+Para conocer los controles y ejecutar el juego localmente, consulta el [README de Neon Drift](08_JUEGOS/drift-3d/README.md).
