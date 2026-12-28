@@ -6,20 +6,47 @@
 <meta name="theme-color" content="#10151c">
 <title>Python — Curso en diapositivas</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/theme/black.css">
-<link rel="stylesheet" href="presentation.css">
+<link rel="stylesheet" href="presentation.css?v=20261228-3">
 </head>
 <body>
-<div class="topline"><a href="https://github.com/JEEM244/Guias">PYTHON LAB <span>/ PRESENTACIÓN</span></a><div id="counter">CARGANDO CURSO</div><button id="contents" type="button">CONTENIDO <b>☷</b></button></div>
+<div class="topline"><a href="https://github.com/JEEM244/Guias">PYTHON LAB <span>/ PRESENTACIÓN</span></a><div id="counter">INICIANDO PRESENTACIÓN</div><button id="contents" type="button">CONTENIDO <b>☷</b></button></div>
 <div class="reveal"><div class="slides" id="slides">
-<section class="loading"><div class="eyebrow">PREPARANDO LAS DIAPOSITIVAS</div><h1>Python desde cero</h1><p>Cargando los documentos Markdown…</p></section>
+<section class="loading"><div class="eyebrow">PREPARANDO LAS DIAPOSITIVAS</div><h1>Python desde cero</h1><p>Iniciando presentación…</p></section>
 </div></div>
 <div class="hint">← → NAVEGAR <span>·</span> F PANTALLA COMPLETA <span>·</span> ESC VISTA GENERAL</div>
 <div class="contents-panel" id="contentsPanel" aria-hidden="true"><div class="contents-head"><strong>ÍNDICE DE LA PRESENTACIÓN</strong><button id="closeContents" type="button">✕</button></div><div id="contentsList"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
-<script src="presentation.js"></script>
+<script>
+(function () {
+  var counter = document.getElementById('counter');
+  var slides = document.getElementById('slides');
+  function report(message) {
+    counter.textContent = 'ERROR DE INICIO';
+    slides.innerHTML = '<section class="loading"><div class="eyebrow error">NO SE PUDO INICIAR</div><h1>La presentación no arrancó.</h1><p>' + String(message).replace(/[&<>]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]; }) + '</p><p>Recarga la página. Si continúa, comparte una captura de este mensaje.</p></section>';
+  }
+  window.addEventListener('error', function (event) {
+    if (event.target && event.target !== window) {
+      var source = event.target.src || event.target.href || 'recurso externo';
+      report('No se pudo cargar: ' + source);
+      return;
+    }
+    report((event.message || 'Error de JavaScript') + (event.filename ? ' · ' + event.filename.split('/').pop() + ':' + event.lineno : ''));
+  }, true);
+  window.addEventListener('unhandledrejection', function (event) {
+    report(event.reason && event.reason.message ? event.reason.message : 'Error al iniciar una promesa.');
+  });
+  window.setTimeout(function () {
+    if (counter.textContent === 'INICIANDO PRESENTACIÓN') {
+      report('El archivo presentation.js no respondió. Puede ser un problema de caché o de carga del archivo.');
+    }
+  }, 12000);
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/reveal.js@5.2.1/dist/reveal.js" onerror="document.getElementById('counter').textContent='ERROR: no cargó Reveal.js'"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" onerror="document.getElementById('counter').textContent='ERROR: no cargó Marked'"></script>
+<script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js" onerror="document.getElementById('counter').textContent='ERROR: no cargó DOMPurify'"></script>
+<script src="presentation.js?v=20261228-3" onerror="document.getElementById('counter').textContent='ERROR: no cargó presentation.js'"></script>
 </body></html>
