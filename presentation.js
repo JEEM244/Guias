@@ -110,13 +110,98 @@
     return chunks.length ? chunks : [[]];
   }
 
+  function sceneMarkup(path, info) {
+    var file = path.split('/').pop();
+    var scenes = {
+      '00_que_es_programar.md':
+        '<div class="scene-flow"><div class="scene-node"><span>01 · ENTRADA</span><i data-lucide="inbox"></i><strong>Datos</strong><small>Lo que sabemos</small></div><b class="scene-arrow">→</b><div class="scene-node scene-node-active"><span>02 · PROCESO</span><i data-lucide="workflow"></i><strong>Algoritmo</strong><small>Pasos ordenados</small></div><b class="scene-arrow">→</b><div class="scene-node"><span>03 · SALIDA</span><i data-lucide="check-circle-2"></i><strong>Resultado</strong><small>Solución</small></div></div><div class="scene-caption">Problema <span>→</span> instrucciones claras <span>→</span> resultado</div>',
+      '01_que_es_python.md':
+        '<div class="scene-language"><div class="language-paper"><span class="scene-label">TU ARCHIVO</span><code><em>print</em>(<strong>"Hola"</strong>)</code><small>programa.py</small></div><div class="scene-conversion"><i data-lucide="arrow-right"></i><span>intérprete</span><i data-lucide="arrow-right"></i></div><div class="language-output"><span class="scene-label">SALIDA</span><strong>Hola</strong><small>programa ejecutado</small></div></div>',
+      '02_como_funciona_python.md':
+        '<div class="scene-stages"><div><span>01</span><i data-lucide="file-code-2"></i><strong>.py</strong><small>Código fuente</small></div><b>→</b><div><span>02</span><i data-lucide="cpu"></i><strong>Python</strong><small>Intérprete</small></div><b>→</b><div><span>03</span><i data-lucide="play-circle"></i><strong>Ejecuta</strong><small>Instrucciones</small></div><b>→</b><div><span>04</span><i data-lucide="terminal"></i><strong>Salida</strong><small>Resultado</small></div></div>',
+      '03_instalacion_y_entorno.md':
+        '<div class="scene-workspace"><div class="workspace-window"><div class="window-bar"><i></i><i></i><i></i><span>VS CODE</span></div><div class="workspace-body"><div class="workspace-files"><span>EXPLORADOR</span><b>▸ proyecto</b><small>▤ main.py</small><small>▤ notas.md</small></div><div class="workspace-editor"><span>main.py</span><code><em>print</em>(<strong>"Hola"</strong>)</code><div class="workspace-terminal"><span>TERMINAL</span><b>&gt; python main.py</b><small>Hola</small></div></div></div></div></div>',
+      '01_sintaxis.md':
+        '<div class="scene-syntax"><div class="syntax-line"><span class="line-number">01</span><code><b>if</b> edad &gt;= 18:</code><span class="syntax-ok">✓</span></div><div class="syntax-line syntax-indent"><span class="line-number">02</span><code>&nbsp;&nbsp;&nbsp;&nbsp;<em>print</em>(<strong>"Adulto"</strong>)</code><span class="syntax-ok">✓</span></div><div class="syntax-note"><i data-lucide="corner-down-right"></i> Los cuatro espacios indican que la instrucción pertenece al bloque.</div></div>',
+      '02_variables.md':
+        '<div class="scene-variable"><div class="variable-code"><span class="scene-label">ASIGNACIÓN</span><code>puntos <b>=</b> 120</code><small>El nombre apunta al valor.</small></div><div class="variable-arrow"><i data-lucide="arrow-right"></i></div><div class="memory-card"><span class="scene-label">MEMORIA · EJEMPLO</span><div class="memory-name">puntos</div><div class="memory-value">120</div><span class="memory-type">int · entero</span></div></div>',
+      '03_tipos_de_datos.md':
+        '<div class="scene-types"><div class="type-tile type-int"><b>25</b><span>int</span><small>entero</small></div><div class="type-tile type-float"><b>3.14</b><span>float</span><small>decimal</small></div><div class="type-tile type-str"><b>"Hola"</b><span>str</span><small>texto</small></div><div class="type-tile type-bool"><b>True</b><span>bool</span><small>lógico</small></div><div class="type-tile type-none"><b>None</b><span>NoneType</span><small>sin valor</small></div></div>',
+      '04_operadores.md':
+        '<div class="scene-operators"><div class="operator-equation"><span class="operator-value">10</span><span class="operator-sign">+</span><span class="operator-value">5</span><span class="operator-equals">=</span><span class="operator-result">15</span></div><div class="operator-groups"><span><i data-lucide="calculator"></i> Aritméticos</span><span><i data-lucide="equal"></i> Comparación</span><span><i data-lucide="brain"></i> Lógicos</span><span><i data-lucide="refresh-cw"></i> Asignación</span></div></div>',
+      '05_entrada_y_salida.md':
+        '<div class="scene-flow"><div class="scene-node"><span>ENTRADA</span><i data-lucide="keyboard"></i><strong>input()</strong><small>Recibir datos</small></div><b class="scene-arrow">→</b><div class="scene-node scene-node-active"><span>PROCESO</span><i data-lucide="calculator"></i><strong>Operar</strong><small>Transformarlos</small></div><b class="scene-arrow">→</b><div class="scene-node"><span>SALIDA</span><i data-lucide="monitor"></i><strong>print()</strong><small>Mostrar resultado</small></div></div>',
+      '01_condiciones.md':
+        '<div class="scene-decision"><div class="decision-question"><span class="scene-label">PREGUNTA</span><i data-lucide="git-branch"></i><strong>¿edad &gt;= 18?</strong><small>La condición produce True o False</small></div><div class="decision-branches"><div class="decision-branch branch-yes"><span>TRUE · SÍ</span><strong>if</strong><small>Ejecuta este bloque</small></div><div class="decision-branch branch-no"><span>FALSE · NO</span><strong>else</strong><small>Ejecuta la alternativa</small></div></div></div>',
+      '02_ciclos.md':
+        '<div class="scene-loop"><div class="loop-track"><div class="loop-step"><span>01</span><strong>Revisar</strong><small>¿continúa?</small></div><b>→</b><div class="loop-step loop-step-active"><span>02</span><strong>Ejecutar</strong><small>Una vuelta</small></div><b>→</b><div class="loop-step"><span>03</span><strong>Actualizar</strong><small>Siguiente dato</small></div></div><div class="loop-return"><i data-lucide="repeat-2"></i><span>Volver a revisar</span></div><div class="loop-exit">Cuando termina la secuencia o la condición es falsa, el ciclo sale.</div></div>',
+      '03_control_de_ciclos.md':
+        '<div class="scene-controls"><div class="control-lane"><span class="control-pill control-break">break</span><strong>Salir del ciclo</strong><i data-lucide="log-out"></i></div><div class="control-lane"><span class="control-pill control-continue">continue</span><strong>Saltar a la siguiente vuelta</strong><i data-lucide="skip-forward"></i></div><div class="control-lane"><span class="control-pill control-pass">pass</span><strong>No hacer nada por ahora</strong><i data-lucide="pause"></i></div></div>',
+      '01_cadenas.md':
+        '<div class="scene-string"><div class="string-word"><span>P</span><span>y</span><span>t</span><span>h</span><span>o</span><span>n</span></div><div class="string-index"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span></div><div class="scene-caption">Cada carácter tiene una posición. En Python, se empieza a contar desde 0.</div></div>',
+      '02_listas.md':
+        '<div class="scene-list"><div class="list-bracket">[</div><div class="list-slot"><span>0</span><strong>manzana</strong></div><div class="list-slot"><span>1</span><strong>pera</strong></div><div class="list-slot"><span>2</span><strong>uva</strong></div><div class="list-bracket">]</div></div><div class="scene-caption">Ordenada · modificable · índice desde cero</div>',
+      '03_tuplas.md':
+        '<div class="scene-list scene-tuple"><div class="list-bracket">(</div><div class="list-slot"><span>0</span><strong>x</strong></div><div class="list-slot"><span>1</span><strong>y</strong></div><div class="list-slot"><span>2</span><strong>z</strong></div><div class="list-bracket">)</div></div><div class="scene-caption">La tupla conserva el orden y no permite reasignar sus elementos.</div>',
+      '04_diccionarios.md':
+        '<div class="scene-dictionary"><div class="dictionary-row"><span class="dictionary-key">"nombre"</span><b>→</b><strong>"Ana"</strong></div><div class="dictionary-row"><span class="dictionary-key">"edad"</span><b>→</b><strong>17</strong></div><div class="dictionary-row"><span class="dictionary-key">"activo"</span><b>→</b><strong>True</strong></div><div class="scene-caption">La clave permite encontrar su valor.</div></div>',
+      '05_conjuntos.md':
+        '<div class="scene-set"><div><span>ANTES</span><strong>{1, 2, 2, 3, 3}</strong><small>Hay repetidos</small></div><i data-lucide="arrow-right"></i><div class="set-result"><span>DESPUÉS</span><strong>{1, 2, 3}</strong><small>Solo únicos</small></div></div>',
+      '01_funciones.md':
+        '<div class="scene-function"><div class="function-input"><span>ENTRADA</span><strong>base = 5</strong><strong>altura = 3</strong></div><i data-lucide="arrow-right"></i><div class="function-core"><span>def</span><strong>calcular_area()</strong><small>base × altura</small></div><i data-lucide="arrow-right"></i><div class="function-output"><span>return</span><strong>15</strong><small>Resultado</small></div></div>',
+      '02_parametros.md':
+        '<div class="scene-function"><div class="function-input"><span>ARGUMENTOS</span><strong>"Ana"</strong><strong>17</strong></div><i data-lucide="arrow-right"></i><div class="function-core"><span>PARÁMETROS</span><strong>nombre, edad</strong><small>Reciben valores</small></div><i data-lucide="arrow-right"></i><div class="function-output"><span>CUERPO</span><strong>Función</strong><small>Usa los datos</small></div></div>',
+      '03_retorno_y_alcance.md':
+        '<div class="scene-return"><div class="return-local"><span>INTERIOR DE LA FUNCIÓN</span><strong>resultado = 15</strong><small>Variable local</small></div><i data-lucide="arrow-right"></i><div class="return-global"><span>return resultado</span><strong>15</strong><small>Valor entregado</small></div></div>',
+      '05_modulos.md':
+        '<div class="scene-modules"><div class="module-file module-main"><i data-lucide="file-code-2"></i><strong>main.py</strong><small>Programa principal</small></div><div class="module-import"><i data-lucide="arrow-right"></i><span>importar</span><i data-lucide="arrow-right"></i></div><div class="module-file"><i data-lucide="package"></i><strong>herramientas.py</strong><small>Funciones reutilizables</small></div></div>',
+      '01_excepciones.md':
+        '<div class="scene-exception"><div class="exception-path exception-safe"><span>TRY</span><i data-lucide="check-circle-2"></i><strong>Todo sale bien</strong><small>El programa continúa</small></div><div class="exception-path exception-error"><span>EXCEPT</span><i data-lucide="shield-alert"></i><strong>Ocurre un error</strong><small>Se maneja el problema</small></div></div>',
+      '02_archivos.md':
+        '<div class="scene-file"><div class="file-code"><i data-lucide="code-2"></i><strong>Python</strong><small>open()</small></div><div class="file-connector"><span>leer / escribir</span><i data-lucide="arrow-right-left"></i></div><div class="file-document"><i data-lucide="file-text"></i><strong>datos.txt</strong><small>Información guardada</small></div></div>',
+      '03_json_csv.md':
+        '<div class="scene-datafiles"><div class="datafile-card"><span>CSV</span><div class="mini-table"><i>nombre</i><i>nivel</i><b>Ana</b><b>12</b><b>Luis</b><b>15</b></div><small>Filas y columnas</small></div><div class="datafile-card json-card"><span>JSON</span><div class="mini-json"><b>{</b><i>"nombre":</i><strong>"Ana"</strong><b>}</b></div><small>Claves y valores</small></div></div>',
+      '05_poo.md':
+        '<div class="scene-class"><div class="class-blueprint"><span>CLASE · MOLDE</span><i data-lucide="box"></i><strong>Videojuego</strong><small>atributos + métodos</small></div><div class="class-arrows"><i data-lucide="arrow-down"></i><i data-lucide="arrow-down"></i></div><div class="class-instances"><div><span>OBJETO 01</span><strong>Minecraft</strong><small>PC</small></div><div><span>OBJETO 02</span><strong>Celeste</strong><small>Switch</small></div></div></div>',
+      '04_apis.md':
+        '<div class="scene-api"><div class="api-actor"><i data-lucide="laptop"></i><strong>Tu programa</strong><small>requests.get()</small></div><div class="api-exchange"><span class="request">GET · solicitud</span><i data-lucide="arrow-right"></i><span class="response">200 · respuesta</span><i data-lucide="arrow-left"></i></div><div class="api-server"><i data-lucide="server"></i><strong>Servidor / API</strong><small>JSON</small></div></div>',
+      '03_sqlite.md':
+        '<div class="scene-database"><div class="database-cylinder"><i data-lucide="database"></i><strong>catalogo.db</strong><small>Base local</small></div><div class="database-tables"><span>TABLA · juegos</span><div><b>id</b><b>titulo</b><b>horas</b></div><div><small>1</small><small>Minecraft</small><small>120</small></div><div><small>2</small><small>Celeste</small><small>18</small></div></div></div>',
+      '05_pruebas.md':
+        '<div class="scene-testing"><div><span>ESPERADO</span><strong>10</strong></div><i data-lucide="equal"></i><div><span>OBTENIDO</span><strong>10</strong></div><div class="test-result"><i data-lucide="check-circle-2"></i><strong>PASS</strong></div></div>'
+    };
+    return scenes[file] || '<div class="scene-generic"><div class="generic-orbit"><i data-lucide="' + esc(info.icon || 'lightbulb') + '"></i></div><div class="generic-steps"><span>IDEA</span><b>→</b><span>CONCEPTO</span><b>→</b><span>PRÁCTICA</span></div><p>' + esc(info.label || 'Conecta la idea con un ejemplo') + '</p></div>';
+  }
+
+  function lessonIntro(doc, module, info) {
+    return '<section class="lesson-intro"><div class="intro-copy"><div class="eyebrow">CLASE VISUAL · MÓDULO ' + module.n + ' / 08</div><div class="intro-index">LECCIÓN / ' + esc(module.name.toUpperCase()) + '</div><h2>' + esc(doc.title) + '</h2><p>' + esc(info.note || 'Comprende la idea, observa el ejemplo y ponla en práctica.') + '</p><div class="intro-pills"><span><i data-lucide="eye"></i> VISUALIZA</span><span><i data-lucide="code-2"></i> COMPRENDE</span><span><i data-lucide="keyboard"></i> PRACTICA</span></div><div class="intro-foot">DESLIZA PARA EMPEZAR <i data-lucide="arrow-down"></i></div></div><div class="intro-visual"><div class="intro-visual-label">MODELO VISUAL</div>' + sceneMarkup(doc.path, info) + '</div></section>';
+  }
+
   function visualPanel(info, path, pageNumber) {
     var diagram = info.diagram || 'flowchart LR\n A["Idea"] --> B["Concepto"] --> C["Ejemplo"] --> D["Práctica"]';
     return '<aside class="visual-rail">' +
       '<div class="concept-card"><div class="concept-icon">' + icon(info.icon || 'lightbulb') + '</div><div><span class="card-kicker">IDEA CLAVE</span><h3>' + esc(info.label || 'Entiende el concepto') + '</h3></div><p>' + esc(info.note || 'Conecta la explicación con un ejemplo práctico.') + '</p></div>' +
-      '<div class="diagram-card"><div class="diagram-heading"><div><span class="card-kicker">MAPA VISUAL</span><h3>Así se conecta</h3></div><span class="diagram-dots"><i></i><i></i><i></i></span></div><div class="diagram-canvas"><pre class="mermaid">' + esc(diagram) + '</pre></div><div class="diagram-foot"><span>' + icon('git-branch') + ' DIAGRAMA DE CONCEPTO</span><span>PY · ' + esc(path.split('/').pop().replace('.md','').slice(0,10).toUpperCase()) + '</span></div></div>' +
-      '<div class="practice-nudge"><span class="nudge-icon">' + icon('mouse-pointer-click') + '</span><div><strong>Hazlo tuyo</strong><p>Lee el ejemplo, ejecútalo y modifica un valor para ver qué cambia.</p></div></div>' +
+      '<div class="visual-stage"><div class="visual-stage-head"><span class="card-kicker">EN UNA IMAGEN</span><span>PYTHON LAB / ' + String(pageNumber).padStart(2, '0') + '</span></div>' + sceneMarkup(path, info) + '</div>' +
+      '<details class="diagram-details"><summary>' + icon('git-branch') + '<span>Ver diagrama de flujo</span><i data-lucide="chevron-down"></i></summary><div class="diagram-card"><div class="diagram-canvas"><pre class="mermaid">' + esc(diagram) + '</pre></div></div></details>' +
+      '<div class="practice-nudge"><span class="nudge-icon">' + icon('mouse-pointer-click') + '</span><div><strong>Hazlo tuyo</strong><p>Predice qué ocurrirá, ejecuta el ejemplo y modifica un valor.</p></div></div>' +
       '</aside>';
+  }
+
+  function lessonRecap(doc, module, info) {
+    var file = doc.path.split('/').pop();
+    var points = {
+      '02_variables.md': ['Un nombre se asocia a un valor.', 'El signo = asigna; no compara.', 'Puedes reutilizar o reasignar una variable.'],
+      '03_tipos_de_datos.md': ['int y float representan números.', 'str guarda texto; bool representa lógica.', 'type() e isinstance() permiten comprobar tipos.'],
+      '04_operadores.md': ['Los operadores aritméticos calculan.', 'Los de comparación producen True o False.', 'and, or y not combinan condiciones.'],
+      '01_condiciones.md': ['if comprueba la primera condición.', 'elif revisa alternativas en orden.', 'else cubre los casos restantes.'],
+      '02_ciclos.md': ['for recorre una secuencia o un rango.', 'while repite mientras su condición sea verdadera.', 'Una condición de salida evita ciclos infinitos.'],
+      '02_listas.md': ['Los índices comienzan en cero.', 'append() agrega elementos al final.', 'copy() crea una copia superficial.'],
+      '01_funciones.md': ['def define una función.', 'Los parámetros reciben los datos.', 'return devuelve un resultado.'],
+      '04_apis.md': ['Tu programa envía una solicitud.', 'La API responde con datos y un estado HTTP.', 'Valida la respuesta y protege las claves.'],
+      '05_poo.md': ['La clase define la estructura.', 'El objeto es una instancia.', 'Atributos guardan datos y métodos realizan acciones.']
+    };
+    var list = points[file] || [info.label || 'Identifica la idea central.', 'Relaciona el concepto con el ejemplo.', 'Practica y modifica el código para comprobarlo.'];
+    return '<section class="lesson-recap"><div class="recap-main"><div class="eyebrow">CIERRE DE LA LECCIÓN · MÓDULO ' + module.n + '</div><h2>Qué debes<br><span>recordar.</span></h2><p>' + esc(info.note || 'Comprueba que puedes explicar y aplicar la idea principal.') + '</p><a class="recap-source" href="https://github.com/JEEM244/Guias/blob/main/' + doc.path + '" target="_blank" rel="noopener">' + icon('file-text') + ' Abrir explicación completa</a></div><div class="recap-points">' + list.map(function (point, index) { return '<div class="recap-point"><span>0' + (index + 1) + '</span><i data-lucide="' + (index === 0 ? 'lightbulb' : index === 1 ? 'git-branch' : 'check-circle-2') + '"></i><strong>' + esc(point) + '</strong></div>'; }).join('') + '</div></section>';
   }
 
   function renderDocSlide(tokens, sectionTitle, doc, module, info, number) {
@@ -161,15 +246,16 @@
       diagram:'flowchart LR\n A["Concepto"] --> B["Ejemplo"] --> C["Prueba"] --> D["Resultado"]'
     };
 
-    var output = [];
+    var output = [lessonIntro(doc, module, info)];
     var page = 1;
     groups.forEach(function (group) {
-      var chunks = chunkTokens(group.tokens, 1150, 5);
+      var chunks = chunkTokens(group.tokens, 920, 4);
       chunks.forEach(function (chunk) {
         output.push(renderDocSlide(chunk, group.title, doc, module, info, page));
         page += 1;
       });
     });
+    output.push(lessonRecap(doc, module, info));
     return output;
   }
 
@@ -230,8 +316,43 @@
     return '<section class="doc-slide"><div class="eyebrow error">DOCUMENTO NO DISPONIBLE</div><h2>' + esc(data.path.split('/').pop()) + '</h2><p>' + esc(data.error || 'No se pudo leer este archivo.') + '</p><a class="action-link" href="https://github.com/JEEM244/Guias/blob/main/' + data.path + '" target="_blank" rel="noopener">Abrir Markdown en GitHub ' + icon('external-link') + '</a></section>';
   }
 
+  function decorateCodeBlocks(root) {
+    var blocks = root.querySelectorAll ? root.querySelectorAll('.markdown-body pre:not([data-copy-ready])') : [];
+    Array.prototype.forEach.call(blocks, function (pre) {
+      pre.setAttribute('data-copy-ready', 'true');
+      var code = pre.querySelector('code');
+      if (!code) return;
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'code-copy';
+      button.setAttribute('aria-label', 'Copiar código');
+      button.innerHTML = '<i data-lucide="copy"></i><span>Copiar</span>';
+      button.addEventListener('click', function () {
+        var text = code.innerText || code.textContent || '';
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            button.classList.add('copied');
+            button.innerHTML = '<i data-lucide="check"></i><span>Copiado</span>';
+            if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({ root: button });
+            window.setTimeout(function () {
+              button.classList.remove('copied');
+              button.innerHTML = '<i data-lucide="copy"></i><span>Copiar</span>';
+              if (window.lucide && window.lucide.createIcons) window.lucide.createIcons({ root: button });
+            }, 1500);
+          }).catch(function () {
+            button.querySelector('span').textContent = 'No disponible';
+          });
+        } else {
+          button.querySelector('span').textContent = 'Sin permiso';
+        }
+      });
+      pre.appendChild(button);
+    });
+  }
+
   function activateVisuals(root) {
     root = root || document;
+    decorateCodeBlocks(root);
     if (window.lucide && window.lucide.createIcons) {
       try { window.lucide.createIcons({ root: root, attrs: { 'stroke-width': 1.8 } }); } catch (error) {}
     }
