@@ -58,3 +58,28 @@ La guía se construye de forma progresiva. No es necesario instalar bibliotecas 
 ## Estado
 
 La ruta principal ya está organizada desde cero hasta proyectos integradores. El material puede ampliarse con prácticas adicionales, soluciones comentadas y proyectos más grandes.
+
+
+## Aula visual
+
+El repositorio también incluye una página web interactiva para estudiar la guía:
+
+- `index.html`: estructura de la página.
+- `styles.css`: diseño adaptable a computadora y celular.
+- `app.js`: navegación, lector Markdown, diagramas, mini pruebas y progreso.
+
+La página obtiene el contenido de los archivos Markdown directamente desde la rama `main`. Por eso, cuando actualices una lección, el sitio mostrará el nuevo contenido al recargar.
+
+### Publicar con GitHub Pages
+
+1. Abre **Settings** del repositorio.
+2. Entra en **Pages**.
+3. En **Build and deployment**, selecciona **Deploy from a branch**.
+4. Elige la rama `main` y la carpeta `/(root)`.
+5. Guarda los cambios.
+
+Cuando GitHub termine la publicación, la página estará disponible en:
+
+`https://jeem244.github.io/Guias/`
+
+La primera carga requiere conexión a internet porque el sitio descarga las lecciones desde GitHub y utiliza las bibliotecas Markdown desde CDN.
