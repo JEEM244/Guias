@@ -253,13 +253,13 @@
       function topicVisual(slide) {
         const topic = ((slide && slide.title) || '') + ' ' + lesson.title;
         const t = topic.toLowerCase();
-        if (/condici|comparaci|boolean|decision|excepcion|validaci|if\\b/.test(t)) return 'branch';
-        if (/ciclo|bucle|while|for\\b|range|iterador|generador/.test(t)) return 'loop';
+        if (/condici|comparaci|boolean|decision|excepcion|validaci|if\b/.test(t)) return 'branch';
+        if (/ciclo|bucle|while|for\b|range|iterador|generador/.test(t)) return 'loop';
         if (/cadena|texto|string/.test(t)) return 'string';
         if (/lista/.test(t)) return 'list';
         if (/tupla/.test(t)) return 'tuple';
         if (/diccionario|clave|valor/.test(t)) return 'dict';
-        if (/conjunto|\\bset\\b/.test(t)) return 'set';
+        if (/conjunto|\bset\b/.test(t)) return 'set';
         if (/variable|asignaci/.test(t)) return 'variable';
         if (/tipo|dato|operador/.test(t)) return 'types';
         if (/funcion|parámetro|parametro|argumento|lambda|recursiv|alcance/.test(t)) return 'function';
