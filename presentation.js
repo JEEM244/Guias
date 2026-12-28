@@ -204,6 +204,105 @@
     return '<section class="lesson-recap"><div class="recap-main"><div class="eyebrow">CIERRE DE LA LECCIÓN · MÓDULO ' + module.n + '</div><h2>Qué debes<br><span>recordar.</span></h2><p>' + esc(info.note || 'Comprueba que puedes explicar y aplicar la idea principal.') + '</p><a class="recap-source" href="https://github.com/JEEM244/Guias/blob/main/' + doc.path + '" target="_blank" rel="noopener">' + icon('file-text') + ' Abrir explicación completa</a></div><div class="recap-points">' + list.map(function (point, index) { return '<div class="recap-point"><span>0' + (index + 1) + '</span><i data-lucide="' + (index === 0 ? 'lightbulb' : index === 1 ? 'git-branch' : 'check-circle-2') + '"></i><strong>' + esc(point) + '</strong></div>'; }).join('') + '</div></section>';
   }
 
+  function visualInfo(doc) {
+    return visuals[doc.path.split('/').pop()] || {
+      icon: 'lightbulb',
+      label: 'Comprende y practica',
+      note: 'Identifica la idea principal, observa el ejemplo y prueba qué pasa cuando cambias los datos.',
+      diagram: 'flowchart LR\n A["Concepto"] --> B["Ejemplo"] --> C["Prueba"] --> D["Resultado"]'
+    };
+  }
+
+  function lessonIntroSlide(doc, module, info, number) {
+    var diagram = info.diagram || 'flowchart LR\n A["Idea"] --> B["Ejemplo"] --> C["Práctica"]';
+    var filePath = doc.path.split('/').map(encodeURIComponent).join('/');
+    var moduleIcon = module.n === '00' ? 'compass' : module.n === '01' ? 'braces' : module.n === '02' ? 'git-branch' : module.n === '03' ? 'database' : module.n === '04' ? 'workflow' : module.n === '05' ? 'layers' : module.n === '06' ? 'network' : 'rocket';
+
+    return '<section class="lesson-open-slide">' +
+      '<div class="lesson-open-grid">' +
+        '<div class="lesson-open-copy">' +
+          '<div class="lesson-open-meta">' +
+            '<span class="component-badge">' + icon(moduleIcon) + ' MÓDULO ' + module.n + '</span>' +
+            '<span class="component-badge component-badge-muted">LECCIÓN ' + String(number).padStart(2, '0') + '</span>' +
+          '</div>' +
+          '<div class="eyebrow">NUEVO CONCEPTO · PYTHON 3</div>' +
+          '<h2>' + esc(doc.title) + '</h2>' +
+          '<p class="lesson-open-lede">' + esc(info.note || module.desc) + '</p>' +
+          '<div class="lesson-open-tags">' +
+            '<span>' + icon('eye') + ' VISUALIZA</span>' +
+            '<span>' + icon('brain') + ' COMPRENDE</span>' +
+            '<span>' + icon('code-2') + ' PRACTICA</span>' +
+          '</div>' +
+          '<a class="component-link" href="https://github.com/JEEM244/Guias/blob/main/' + filePath + '" target="_blank" rel="noopener">' +
+            'Abrir material original ' + icon('external-link') +
+          '</a>' +
+        '</div>' +
+        '<div class="lesson-open-visual">' +
+          '<div class="visual-windowbar"><span class="window-dots"><i></i><i></i><i></i></span><span>MAPA DE LA LECCIÓN</span><span class="live-label">VISUAL</span></div>' +
+          '<div class="lesson-open-diagram"><pre class="mermaid">' + esc(diagram) + '</pre></div>' +
+          '<div class="lesson-open-caption"><span class="caption-icon">' + icon(info.icon || 'lightbulb') + '</span><span><small>IDEA CENTRAL</small><strong>' + esc(info.label || 'Comprende el concepto') + '</strong></span></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="lesson-open-footer"><span>PYTHON LAB <b>/</b> APRENDER HACIENDO</span><span>DESLIZA O USA LAS FLECHAS ' + icon('arrow-right') + '</span></div>' +
+    '</section>';
+  }
+
+  function renderPythonDocSlide(doc, module, info, number) {
+    return '<section class="doc-slide">' +
+      '<div class="doc-topline"><span>' + icon('file-code-2') + ' MÓDULO ' + module.n + ' · ' + esc(module.name.toUpperCase()) + '</span><span>ARCHIVO PYTHON · ' + String(number).padStart(2, '0') + '</span></div>' +
+      '<div class="doc-title-row"><div><div class="eyebrow">EJEMPLO EJECUTABLE</div><h2>' + esc(doc.title) + '</h2></div><div class="page-mark">.PY</div></div>' +
+      '<div class="lesson-layout">' +
+        '<article class="lesson-copy">' +
+          '<div class="python-intro-card"><span class="python-intro-icon">' + icon('terminal') + '</span><div><strong>Prueba este archivo</strong><p>Abre el código en VS Code, ejecútalo y modifica una parte para observar el cambio.</p></div></div>' +
+          '<div class="python-source"><pre><code class="language-python">' + esc(doc.markdown) + '</code></pre></div>' +
+        '</article>' +
+        visualPanel(info, doc.path, number) +
+      '</div>' +
+    '</section>';
+  }
+
+  function lessonSummarySlide(doc, module, info, markdown, number) {
+    var tokens = marked.lexer(markdown);
+    var topics = [];
+    tokens.forEach(function (token) {
+      if (token.type === 'heading' && (token.depth === 2 || token.depth === 3) && token.text) {
+        if (topics.indexOf(token.text) === -1) topics.push(token.text);
+      }
+    });
+
+    if (!topics.length) topics.push(info.label || 'Idea principal');
+    var iconNames = ['book-open', 'workflow', 'code-2', 'check-circle-2'];
+    var cards = topics.slice(0, 4).map(function (topic, index) {
+      return '<article class="summary-topic-card">' +
+        '<span class="summary-topic-number">' + String(index + 1).padStart(2, '0') + '</span>' +
+        '<span class="summary-topic-icon">' + icon(iconNames[index % iconNames.length]) + '</span>' +
+        '<strong>' + esc(topic) + '</strong>' +
+        '<small>' + (index === 0 ? 'Reconoce esta idea en la explicación.' : index === 1 ? 'Conéctala con el ejemplo visual.' : index === 2 ? 'Busca cómo aparece en el código.' : 'Comprueba que puedes explicarla.') + '</small>' +
+      '</article>';
+    }).join('');
+
+    return '<section class="lesson-summary-slide">' +
+      '<div class="summary-shell">' +
+        '<div class="summary-heading">' +
+          '<div class="component-badge">' + icon('bookmark-check') + ' CIERRE DE LECCIÓN · ' + module.n + '</div>' +
+          '<div class="eyebrow">REPASO RÁPIDO</div>' +
+          '<h2>Qué debes <span>llevarte.</span></h2>' +
+          '<p>Antes de avanzar, asegúrate de reconocer estas partes de <strong>' + esc(doc.title) + '</strong>.</p>' +
+        '</div>' +
+        '<div class="summary-topic-grid">' + cards + '</div>' +
+        '<div class="summary-practice-panel">' +
+          '<div class="summary-practice-head"><span class="summary-practice-icon">' + icon('rocket') + '</span><div><small>MINI RETO</small><strong>Aprende haciendo</strong></div></div>' +
+          '<div class="summary-steps">' +
+            '<div><span>01</span><p>Abre el ejemplo en VS Code.</p></div>' +
+            '<div><span>02</span><p>Cambia un dato o una instrucción.</p></div>' +
+            '<div><span>03</span><p>Ejecuta y explica el resultado con tus palabras.</p></div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="summary-footer"><span>' + icon('graduation-cap') + ' MÓDULO ' + module.n + ' · LECCIÓN ' + String(number).padStart(2, '0') + '</span><span>SIGUE CON LA SIGUIENTE DIAPOSITIVA ' + icon('arrow-right') + '</span></div>' +
+      '</div>' +
+    '</section>';
+  }
+
   function renderDocSlide(tokens, sectionTitle, doc, module, info, number) {
     var h3 = tokens.find(function (token) { return token.type === 'heading' && token.depth === 3; });
     var title = h3 ? h3.text : sectionTitle;
@@ -239,12 +338,8 @@
     if (current.length) groups.push({ title: currentTitle, tokens: current });
     if (!groups.length) groups = [{ title: title, tokens: tokens }];
 
-    var info = visuals[doc.path.split('/').pop()] || {
-      icon:'lightbulb',
-      label:'Comprende y practica',
-      note:'Identifica la idea principal, observa el ejemplo y prueba qué pasa cuando cambias los datos.',
-      diagram:'flowchart LR\n A["Concepto"] --> B["Ejemplo"] --> C["Prueba"] --> D["Resultado"]'
-    };
+    var info = visualInfo(doc);
+    if (/\.py$/i.test(doc.path)) return [renderPythonDocSlide(doc, module, info, 1)];
 
     var output = [lessonIntro(doc, module, info)];
     var page = 1;
@@ -273,7 +368,7 @@
         return {
           path: path,
           markdown: markdown,
-          title: (markdown.match(/^#\s+(.+)$/m) || [])[1] || path.split('/').pop().replace('.md', '').replace(/_/g, ' ')
+          title: (markdown.match(/^#\s+(.+)$/m) || [])[1] || path.split('/').pop().replace(/\.(md|py)$/i, '').replace(/^\d+_?/, '').replace(/_/g, ' ')
         };
       })
       .catch(function (error) {
@@ -350,6 +445,57 @@
     });
   }
 
+  function enhanceCodeBlocks(root) {
+    if (!root || !root.querySelectorAll) return;
+    var blocks = root.querySelectorAll('.lesson-copy pre');
+
+    Array.prototype.forEach.call(blocks, function (pre) {
+      if (pre.parentNode && pre.parentNode.classList.contains('code-card')) return;
+      var code = pre.querySelector('code');
+      var language = 'CÓDIGO';
+      if (code && code.className) {
+        var match = code.className.match(/language-([a-z0-9+#-]+)/i);
+        if (match) language = match[1].toUpperCase();
+      }
+
+      var wrapper = document.createElement('div');
+      wrapper.className = 'code-card';
+      var toolbar = document.createElement('div');
+      toolbar.className = 'code-toolbar';
+      var label = document.createElement('span');
+      label.className = 'code-language';
+      label.textContent = language;
+      var copyButton = document.createElement('button');
+      copyButton.type = 'button';
+      copyButton.className = 'copy-code-button';
+      copyButton.setAttribute('aria-label', 'Copiar ejemplo de código');
+      copyButton.textContent = 'COPIAR';
+      copyButton.addEventListener('click', function () {
+        var value = code ? code.textContent : pre.textContent;
+        if (!window.navigator || !navigator.clipboard || !navigator.clipboard.writeText) {
+          copyButton.textContent = 'NO DISPONIBLE';
+          return;
+        }
+        navigator.clipboard.writeText(value).then(function () {
+          copyButton.textContent = 'COPIADO';
+          copyButton.classList.add('copied');
+          window.setTimeout(function () {
+            copyButton.textContent = 'COPIAR';
+            copyButton.classList.remove('copied');
+          }, 1400);
+        }).catch(function () {
+          copyButton.textContent = 'SELECCIONA EL CÓDIGO';
+        });
+      });
+
+      toolbar.appendChild(label);
+      toolbar.appendChild(copyButton);
+      pre.parentNode.insertBefore(wrapper, pre);
+      wrapper.appendChild(toolbar);
+      wrapper.appendChild(pre);
+    });
+  }
+
   function activateVisuals(root) {
     root = root || document;
     decorateCodeBlocks(root);
@@ -390,7 +536,11 @@
           failures += 1;
           html.push(errorSlide(doc, module));
         } else {
+          var info = visualInfo(doc);
+          var lessonNumber = module.files.indexOf(doc.path) + 1;
+          html.push(lessonIntroSlide(doc, module, info, lessonNumber));
           html = html.concat(parseSlides(doc.markdown, doc, module));
+          html.push(lessonSummarySlide(doc, module, info, doc.markdown, lessonNumber));
         }
         navigation.push({ title: doc.title || doc.path.split('/').pop(), index: start, number: module.n });
       });
@@ -406,7 +556,7 @@
     Array.prototype.forEach.call(list.querySelectorAll('button'), function (button) {
       button.addEventListener('click', function () {
         Reveal.slide(Number(button.dataset.index));
-        panel.classList.remove('open');
+        setContentsOpen(false);
       });
     });
 
@@ -419,10 +569,21 @@
     updateCounter();
   }
 
-  document.getElementById('contents').addEventListener('click', function () { panel.classList.toggle('open'); });
-  document.getElementById('closeContents').addEventListener('click', function () { panel.classList.remove('open'); });
+  function setContentsOpen(open) {
+    panel.classList.toggle('open', open);
+    panel.setAttribute('aria-hidden', String(!open));
+    document.getElementById('contents').setAttribute('aria-expanded', String(open));
+  }
+
+  document.getElementById('contents').addEventListener('click', function () {
+    setContentsOpen(!panel.classList.contains('open'));
+  });
+  document.getElementById('closeContents').addEventListener('click', function () {
+    setContentsOpen(false);
+    document.getElementById('contents').focus();
+  });
   document.addEventListener('keydown', function (event) {
-    if (event.key === 'Escape') panel.classList.remove('open');
+    if (event.key === 'Escape') setContentsOpen(false);
   });
 
   if (!window.Reveal || !window.marked || !window.DOMPurify) {
