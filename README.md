@@ -40,13 +40,13 @@ python nombre_del_archivo.py
 | [04 - Funciones](04_FUNCIONES/) | Funciones, parámetros, retorno, alcance y módulos |
 | [05 - Python intermedio](05_PYTHON_INTERMEDIO/) | Excepciones, archivos, comprensiones y programación orientada a objetos |
 | [06 - Aplicaciones](06_APLICACIONES/) | Automatización, datos, bases de datos y APIs |
-| [07 - Proyectos](07_PROYECTOS/) | Ejercicios integradores y proyectos completos |
+| [07 - Proyectos](07_PROYECTOS/) | Calculadora, tareas, inventario, análisis CSV y proyecto final |
 
 ## Estructura
 
 Cada módulo contiene explicaciones en Markdown (`.md`) y, cuando corresponda, ejemplos o ejercicios ejecutables en Python (`.py`).
 
-La guía se construye de forma progresiva. No es necesario instalar bibliotecas externas para comenzar; cuando un tema las necesite, se explicará qué hacen y cómo instalarlas.
+La guía se construye de forma progresiva. No es necesario instalar bibliotecas externas para comenzar; cuando un tema las necesite, se explicará qué hacen y cómo instalarlas. Los módulos de aplicaciones incluyen SQLite, APIs, automatización y pruebas.
 
 ## Convenciones
 
@@ -57,4 +57,4 @@ La guía se construye de forma progresiva. No es necesario instalar bibliotecas 
 
 ## Estado
 
-La guía está en desarrollo. Consulta las carpetas para ver los temas disponibles y los que se irán incorporando.
+La ruta principal ya está organizada desde cero hasta proyectos integradores. El material puede ampliarse con prácticas adicionales, soluciones comentadas y proyectos más grandes.
