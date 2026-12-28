@@ -16,8 +16,8 @@
 <body>
 <div class="topline">
   <a href="https://github.com/JEEM244/Guias">PYTHON LAB <span>/ PRESENTACIÓN</span></a>
-  <div id="counter">INICIANDO PRESENTACIÓN</div>
-  <button id="contents" type="button">CONTENIDO <b>☷</b></button>
+  <div id="counter" aria-live="polite">INICIANDO PRESENTACIÓN</div>
+  <button id="contents" type="button" aria-controls="contentsPanel" aria-expanded="false"><i data-lucide="panel-right-open"></i><span>CONTENIDO</span></button>
 </div>
 
 <div class="reveal">
@@ -31,10 +31,10 @@
 </div>
 
 <div class="hint">← → NAVEGAR <span>·</span> F PANTALLA COMPLETA <span>·</span> ESC VISTA GENERAL</div>
-<div class="contents-panel" id="contentsPanel" aria-hidden="true">
+<div class="contents-panel" id="contentsPanel" aria-hidden="true" role="dialog" aria-label="Índice de la presentación">
   <div class="contents-head">
     <strong>ÍNDICE DE LA PRESENTACIÓN</strong>
-    <button id="closeContents" type="button">✕</button>
+    <button id="closeContents" type="button" aria-label="Cerrar índice"><i data-lucide="x"></i></button>
   </div>
   <div id="contentsList"></div>
 </div>
