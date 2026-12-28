@@ -83,3 +83,13 @@ Cuando GitHub termine la publicación, la página estará disponible en:
 `https://jeem244.github.io/Guias/`
 
 La primera carga requiere conexión a internet porque el sitio descarga las lecciones desde GitHub y utiliza las bibliotecas Markdown desde CDN.
+
+### Probar en tu computadora
+
+Después de clonar o descargar el repositorio, abre una terminal dentro de su carpeta y ejecuta:
+
+```powershell
+python -m http.server 8000
+```
+
+Abre `http://localhost:8000` en el navegador. No abras `index.html` haciendo doble clic: el servidor local permite que el navegador cargue los archivos Markdown como corresponde.
