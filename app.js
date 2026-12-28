@@ -250,6 +250,30 @@
         return result;
       }
 
+      function topicVisual(slide) {
+        const topic = ((slide && slide.title) || '') + ' ' + lesson.title;
+        const t = topic.toLowerCase();
+        if (/condici|comparaci|boolean|decision|excepcion|validaci|if\\b/.test(t)) return 'branch';
+        if (/ciclo|bucle|while|for\\b|range|iterador|generador/.test(t)) return 'loop';
+        if (/cadena|texto|string/.test(t)) return 'string';
+        if (/lista/.test(t)) return 'list';
+        if (/tupla/.test(t)) return 'tuple';
+        if (/diccionario|clave|valor/.test(t)) return 'dict';
+        if (/conjunto|\\bset\\b/.test(t)) return 'set';
+        if (/variable|asignaci/.test(t)) return 'variable';
+        if (/tipo|dato|operador/.test(t)) return 'types';
+        if (/funcion|parámetro|parametro|argumento|lambda|recursiv|alcance/.test(t)) return 'function';
+        if (/retorno|return/.test(t)) return 'return';
+        if (/modulo|módulo|paquete|import/.test(t)) return 'modules';
+        if (/archivo|ruta|json|csv/.test(t)) return 'datafile';
+        if (/sqlite|base de datos|tabla|sql/.test(t)) return 'database';
+        if (/api|http|peticion|petición/.test(t)) return 'api';
+        if (/clase|objeto|poo|herencia|polimorf/.test(t)) return 'object';
+        if (/prueba|test|calidad/.test(t)) return 'test';
+        if (/proyecto|calculadora|inventario|tarea|biblioteca/.test(t)) return 'project';
+        return lesson.visual;
+      }
+
       const slides = [
         { type: 'cover', title: lesson.displayTitle, body: lesson.desc },
         { type: 'map', title: 'Primero, mira el panorama', body: 'Este es el concepto en una sola imagen. Después lo desarmamos paso a paso.' }
@@ -293,6 +317,8 @@
         }
 
         stage.innerHTML = html;
+        const markdownSlide = stage.querySelector('.deck-markdown');
+        if (markdownSlide) attachMarkdown(markdownSlide, lesson);
         const counter = document.getElementById('deckCount');
         counter.textContent = number + ' / ' + String(state.slides.length).padStart(2, '0');
         document.getElementById('deckProgress').style.width = ((state.index + 1) / state.slides.length * 100) + '%';
