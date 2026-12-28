@@ -503,8 +503,26 @@
       try { window.lucide.createIcons({ root: root, attrs: { 'stroke-width': 1.8 } }); } catch (error) {}
     }
 
+    var detailNodes = root.querySelectorAll ? root.querySelectorAll('.diagram-details:not([data-toggle-ready])') : [];
+    Array.prototype.forEach.call(detailNodes, function (details) {
+      details.setAttribute('data-toggle-ready', 'true');
+      details.addEventListener('toggle', function () {
+        if (!details.open || !window.mermaid || !window.mermaid.run) return;
+        var hiddenDiagrams = details.querySelectorAll('.mermaid:not([data-processed])');
+        if (hiddenDiagrams.length) {
+          window.mermaid.run({ nodes: hiddenDiagrams, suppressErrors: true }).then(function () {
+            if (window.Reveal && window.Reveal.layout) window.Reveal.layout();
+          }).catch(function () {});
+        }
+      });
+    });
+
     if (window.mermaid && window.mermaid.run) {
       var diagrams = root.querySelectorAll ? root.querySelectorAll('.mermaid:not([data-processed])') : [];
+      diagrams = Array.prototype.filter.call(diagrams, function (node) {
+        var details = node.closest ? node.closest('details') : null;
+        return !details || details.open;
+      });
       if (diagrams.length) {
         window.mermaid.run({ nodes: diagrams, suppressErrors: true }).then(function () {
           if (window.Reveal && window.Reveal.layout) window.Reveal.layout();
