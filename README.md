@@ -64,9 +64,10 @@ La ruta principal ya está organizada desde cero hasta proyectos integradores. E
 
 El repositorio también incluye una página web interactiva para estudiar la guía:
 
-- `index.html`: estructura de la página.
-- `styles.css`: diseño adaptable a computadora y celular.
-- `app.js`: navegación, lector Markdown, diagramas, mini pruebas y progreso.
+- `index.html`: carga de la presentación.
+- `presentation.css`: diseño visual, componentes HTML/CSS y adaptación a pantallas.
+- `presentation.js`: generación de diapositivas, navegación y escenas explicativas.
+- Reveal.js controla la presentación; Mermaid dibuja diagramas y Lucide aporta iconos.
 
 La página obtiene el contenido de los archivos Markdown directamente desde la rama `main`. Por eso, cuando actualices una lección, el sitio mostrará el nuevo contenido al recargar.
 
@@ -106,3 +107,16 @@ Cada lección se presenta como una clase por diapositivas:
 - Resumen final y comprobación rápida cuando la lección incluye una pregunta.
 
 Usa los botones **Anterior** y **Siguiente** o las flechas izquierda y derecha del teclado. Las ilustraciones se dibujan en SVG y cambian según el tema de la diapositiva. El texto completo sigue viniendo de los archivos Markdown originales.
+
+
+## Referencias visuales y tecnología
+
+La interfaz toma como referencia patrones de componentes y diseño de:
+
+- [Flowbite](https://github.com/themesberg/flowbite): tarjetas, paneles, botones y componentes HTML con patrones accesibles.
+- [shadcn/ui](https://github.com/shadcn-ui/ui) y [Radix Themes](https://github.com/radix-ui/themes): tokens visuales, estados, contraste y consistencia.
+- [Magic UI](https://github.com/magicuidesign/magicui): detalles de composición y movimiento, adaptados con CSS ligero.
+- [Lucide](https://github.com/lucide-icons/lucide): iconografía SVG.
+- [Mermaid](https://github.com/mermaid-js/mermaid): diagramas de flujo y relaciones entre conceptos.
+
+Los patrones visuales se adaptan a HTML, CSS y JavaScript nativos. No se agregan React, Tailwind ni dependencias de compilación: la página sigue siendo estática y compatible con GitHub Pages.
